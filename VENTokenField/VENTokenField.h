@@ -37,14 +37,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)tokenField:(VENTokenField *)tokenField didTapTokenAtIndex:(NSUInteger)index;
 - (void)tokenFieldDidTapCollapsed:(VENTokenField *)tokenField;
 - (BOOL)tokenField:(VENTokenField *)tokenField shouldChangeCharactersInRange:(NSRange)range replacementString:(NSString *)string;
-- (void)tokenField:(VENTokenField *)tokenField didCreateToken:(UIView *)token;
+- (void)tokenField:(VENTokenField *)tokenField didCreateToken:(UIView *)token atIndex:(NSUInteger)index;
 @end
 
 @protocol VENTokenFieldDataSource <NSObject>
 @optional
 - (NSString *)tokenField:(VENTokenField *)tokenField titleForTokenAtIndex:(NSUInteger)index;
 - (NSUInteger)numberOfTokensInTokenField:(VENTokenField *)tokenField;
-- (NSString *)tokenFieldCollapsedText:(VENTokenField *)tokenField fittingWidth:(CGFloat)width;
+- (NSAttributedString *)tokenFieldCollapsedText:(VENTokenField *)tokenField fittingWidth:(CGFloat)width;
 - (UIColor *)tokenField:(VENTokenField *)tokenField colorSchemeForTokenAtIndex:(NSUInteger)index;
 - (Class)subclassForTokensInTokenField:(VENTokenField *)tokenField;
 @end

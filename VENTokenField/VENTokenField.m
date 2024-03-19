@@ -320,8 +320,8 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
     } else {
         label.font = [UIFont fontWithName:@"HelveticaNeue" size:15.5];
     }
-    label.text = [self collapsedTextWithSize:frame.size];
     label.textColor = _inputTextFieldTextColor;
+    label.attributedText = [self collapsedTextWithSize:frame.size];
 
     [self addSubview:label];
     self.collapsedLabel = label;
@@ -355,8 +355,8 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
         NSString *title = [self titleForTokenAtIndex:i];
         VENToken *token = [[[self subclassForTokens] alloc] init];
 
-        if ([self.delegate respondsToSelector:@selector(tokenField:didCreateToken:)]) {
-            [self.delegate tokenField:self didCreateToken:token];
+        if ([self.delegate respondsToSelector:@selector(tokenField:didCreateToken:atIndex:)]) {
+            [self.delegate tokenField:self didCreateToken:token atIndex:i];
         }
 
         // This ensures that we reset the height of the class passed in if necessary
@@ -618,13 +618,13 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
     return 0;
 }
 
-- (NSString *)collapsedTextWithSize:(CGSize)size
+- (NSAttributedString *)collapsedTextWithSize:(CGSize)size
 {
     if ([self.dataSource respondsToSelector:@selector(tokenFieldCollapsedText:fittingWidth:)]) {
         return [self.dataSource tokenFieldCollapsedText:self fittingWidth:size.width];
     }
 
-    return @"";
+    return [[NSAttributedString alloc] initWithString:@""];
 }
 
 - (Class)subclassForTokens
