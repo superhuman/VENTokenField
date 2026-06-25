@@ -293,11 +293,11 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
 - (void)layoutInputTextFieldWithCurrentX:(CGFloat *)currentX currentY:(CGFloat *)currentY clearInput:(BOOL)clearInput
 {
     *currentX += 2;
-    CGFloat inputTextFieldWidth = self.scrollView.contentSize.width - *currentX;
+    CGFloat inputTextFieldWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
     if (inputTextFieldWidth < self.minInputWidth) {
-        inputTextFieldWidth = self.scrollView.contentSize.width;
         *currentY += [self heightForToken];
-        *currentX = 2;
+        *currentX = self.toLabelTrailingPadding + 2;
+        inputTextFieldWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
     }
 
     VENBackspaceTextField *inputTextField = self.inputTextField;
@@ -351,6 +351,7 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
 - (void)layoutTokensWithCurrentX:(CGFloat *)currentX currentY:(CGFloat *)currentY
 {
     NSUInteger numberOfTokens = [self numberOfTokens];
+    CGFloat lineStartX = self.toLabelTrailingPadding;
     for (NSUInteger i = 0; i < numberOfTokens; i++) {
         NSString *title = [self titleForTokenAtIndex:i];
         VENToken *token = [[[self subclassForTokens] alloc] init];
@@ -379,14 +380,18 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
             *currentY = toLabelMidY - token.frame.size.height/2;
         }
 
-        if (*currentX + token.frame.size.width <= self.scrollView.contentSize.width) { // token fits in current line
-            token.frame = CGRectMake(*currentX, *currentY, ceil(token.frame.size.width), token.frame.size.height);
+        CGFloat tokenWidth = token.frame.size.width;
+        CGFloat remainingWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
+        if (tokenWidth <= remainingWidth || *currentX == lineStartX) {
+            tokenWidth = MIN(tokenWidth, remainingWidth);
+            token.frame = CGRectMake(*currentX, *currentY, ceil(tokenWidth), token.frame.size.height);
         } else {
             *currentY += token.frame.size.height;
-            *currentX = 0;
-            CGFloat tokenWidth = token.frame.size.width;
-            if (tokenWidth > self.scrollView.contentSize.width) { // token is wider than max width
-                tokenWidth = self.scrollView.contentSize.width;
+            *currentX = lineStartX;
+            tokenWidth = token.frame.size.width;
+            remainingWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
+            if (tokenWidth > remainingWidth) { // token is wider than max width
+                tokenWidth = remainingWidth;
             }
             token.frame = CGRectMake(*currentX, *currentY, ceil(tokenWidth), token.frame.size.height);
         }
