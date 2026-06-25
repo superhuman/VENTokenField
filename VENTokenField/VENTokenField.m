@@ -352,6 +352,7 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
 {
     NSUInteger numberOfTokens = [self numberOfTokens];
     CGFloat lineStartX = self.toLabelTrailingPadding;
+
     for (NSUInteger i = 0; i < numberOfTokens; i++) {
         NSString *title = [self titleForTokenAtIndex:i];
         VENToken *token = [[[self subclassForTokens] alloc] init];
@@ -382,6 +383,7 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
 
         CGFloat tokenWidth = token.frame.size.width;
         CGFloat remainingWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
+
         if (tokenWidth <= remainingWidth || *currentX == lineStartX) {
             tokenWidth = MIN(tokenWidth, remainingWidth);
             token.frame = CGRectMake(*currentX, *currentY, ceil(tokenWidth), token.frame.size.height);
@@ -390,11 +392,14 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
             *currentX = lineStartX;
             tokenWidth = token.frame.size.width;
             remainingWidth = MAX(0, self.scrollView.contentSize.width - *currentX);
+
             if (tokenWidth > remainingWidth) { // token is wider than max width
                 tokenWidth = remainingWidth;
             }
+
             token.frame = CGRectMake(*currentX, *currentY, ceil(tokenWidth), token.frame.size.height);
         }
+
         *currentX += token.frame.size.width + self.tokenPadding;
         [self.scrollView addSubview:token];
     }
