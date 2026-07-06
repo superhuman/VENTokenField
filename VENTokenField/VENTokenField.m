@@ -670,7 +670,11 @@ static const CGFloat VENTokenFieldDefaultMaxHeight          = 150.0;
 {
     if (textField == self.inputTextField) {
         [self unhighlightAllTokensSettingCursorVisibility:YES];
-        [self updateLastTokenSeperator];
+        // Re-run a full layout rather than only toggling the last token's
+        // separator: showing the separator widens that token, so the input
+        // field must be repositioned after it (otherwise the caret lands before
+        // the separator) and the field must grow to fit a wrapped input line.
+        [self reloadData];
     }
 }
 
